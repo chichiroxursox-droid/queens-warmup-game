@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Throne or Throwaway — Warm-Up Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #4a2c6f 100%);
+    color: #f5e6d3;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 3em;
+    margin: 10px 0;
+    color: #ffd700;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    letter-spacing: 2px;
+  }
+  .subtitle { color: #c9a8e0; font-size: 1.1em; margin-bottom: 20px; }
+  .card {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid #ffd700;
+    border-radius: 16px;
+    padding: 30px 40px;
+    max-width: 900px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+  }
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.3);
+    padding: 12px 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-size: 1.1em;
+  }
+  .score { color: #ffd700; font-weight: bold; font-size: 1.4em; }
+  .round-tag {
+    display: inline-block;
+    background: #ffd700;
+    color: #1a0b2e;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+  }
+  .question {
+    font-size: 2em;
+    line-height: 1.4;
+    text-align: center;
+    margin: 30px 0;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .options.three { grid-template-columns: repeat(3, 1fr); }
+  .options.six { grid-template-columns: repeat(3, 1fr); }
+  button {
+    background: rgba(255,215,0,0.15);
+    color: #f5e6d3;
+    border: 2px solid #c9a8e0;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 1.15em;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  button:hover {
+    background: rgba(255,215,0,0.35);
+    transform: translateY(-2px);
+    border-color: #ffd700;
+  }
+  button:disabled { cursor: default; opacity: 0.7; transform: none; }
+  button.correct { background: #2d8659; border-color: #5dd99a; color: white; }
+  button.wrong { background: #8b3a3a; border-color: #ff6b6b; color: white; }
+  .reveal {
+    background: rgba(255,215,0,0.1);
+    border-left: 4px solid #ffd700;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-size: 1.1em;
+    line-height: 1.5;
+    display: none;
+  }
+  .reveal.show { display: block; }
+  .next-btn {
+    display: block;
+    margin: 20px auto 0;
+    background: #ffd700;
+    color: #1a0b2e;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+  }
+  .next-btn:hover { background: #ffec70; }
+  .start-screen { text-align: center; padding: 40px 20px; }
+  .start-screen p { font-size: 1.2em; line-height: 1.6; margin: 16px auto; max-width: 700px; color: #e0d0e8; }
+  .rules {
+    background: rgba(0,0,0,0.25);
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px auto;
+    max-width: 700px;
+    text-align: left;
+  }
+  .rules h3 { color: #ffd700; margin-bottom: 10px; }
+  .rules ul { padding-left: 20px; line-height: 1.8; }
+  .end-screen { text-align: center; padding: 40px 20px; }
+  .end-screen h2 { font-size: 2.5em; color: #ffd700; margin-bottom: 20px; }
+  .verdict { font-size: 1.6em; margin: 20px 0; color: #c9a8e0; }
+  .progress {
+    height: 8px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff8c42);
+    transition: width 0.4s;
+  }
+  .queen-name {
+    font-size: 1.3em;
+    color: #ffd700;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>👑 Throne or Throwaway 👑</h1>
+<p class="subtitle">A Warm-Up for "Empresses, Queens, and Princesses" — Chapter 2</p>
+
+<div class="card" id="game">
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="start-screen">
+    <p>Six women across history actually held a throne. Some used that power to free people. Some used it to crush them. The chapter is about what they did with the seat they got.</p>
+    <div class="rules">
+      <h3>How to Play (Class Edition)</h3>
+      <ul>
+        <li><strong>Round 1 — Power Match:</strong> Six queens. Pick the source of power they actually used. Yell it out, vote with hands, whatever works.</li>
+        <li><strong>Round 2 — Real or Fake:</strong> Five wild claims. Half are real history, half I made up. Call it.</li>
+        <li><strong>Scoring:</strong> Class gets one point per correct answer. Loose, no losers.</li>
+      </ul>
+    </div>
+    <button class="next-btn" onclick="startGame()">Start the Game</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="play-screen" style="display:none;">
+    <div class="scoreboard">
+      <span class="round-tag" id="round-tag">ROUND 1</span>
+      <span>Question <span id="q-num">1</span> of <span id="q-total">6</span></span>
+      <span>Score: <span class="score" id="score">0</span></span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options"></div>
+    <div class="reveal" id="reveal"></div>
+    <button class="next-btn" id="next-btn" style="display:none;" onclick="nextQuestion()">Next →</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="end-screen" style="display:none;">
+    <h2>Game Over</h2>
+    <p class="verdict" id="verdict"></p>
+    <p style="font-size:1.2em; margin:20px 0;">Final Score: <span class="score" id="final-score">0</span> / 11</p>
+    <button class="next-btn" onclick="resetGame()">Play Again</button>
+  </div>
+
+</div>
+
+<script>
+const round1 = [
+  {
+    queen: "Hatshepsut",
+    blurb: "Egypt, around 1479 BCE",
+    question: "Hatshepsut became one of Egypt's most successful pharaohs. What was her main move to hold onto power?",
+    options: ["Military conquest", "Religion", "Marriage alliance", "Trade & monuments"],
+    answer: 3,
+    reveal: "Hatshepsut leaned on trade expeditions (especially to Punt) and massive building projects to legitimize her rule. She also had herself depicted as a man in some statues, with a fake beard, because she knew the optics mattered."
+  },
+  {
+    queen: "Queen Nzinga",
+    blurb: "Ndongo and Matamba (modern Angola), 1583–1663",
+    question: "Nzinga ruled for over 30 years and fought the Portuguese the whole time. Her power came mostly from what?",
+    options: ["Military resistance", "Religion", "Marriage alliance", "Inheritance"],
+    answer: 0,
+    reveal: "Nzinga led armies into battle, made and broke alliances, and used guerrilla tactics against the Portuguese slave trade. She held them off for decades. There's a famous moment where she sat on the back of a servant at a negotiation because the Portuguese refused her a chair."
+  },
+  {
+    queen: "Mary I of England",
+    blurb: "England, 1516–1558",
+    question: "Mary I (called 'Bloody Mary') used her power to do what?",
+    options: ["Free enslaved people", "Burn ~280 Protestants at the stake", "Found a university", "Lead military campaigns abroad"],
+    answer: 1,
+    reveal: "Mary tried to drag England back to Catholicism by force. She executed close to 280 Protestants by burning. The chapter doesn't let her off the hook just because she was a woman in power."
+  },
+  {
+    queen: "Queen Nanny",
+    blurb: "Jamaica, 1686–1755",
+    question: "Queen Nanny led the Maroons. What did her power look like?",
+    options: ["Diplomatic marriage", "Inheritance from a king", "Spiritual leadership + war strategy against the British", "Trade dominance"],
+    answer: 2,
+    reveal: "Nanny was an Obeah spiritual leader and a military strategist. She led escaped enslaved Africans in guerrilla warfare against British colonizers and built a free community in the Blue Mountains that the British couldn't defeat."
+  },
+  {
+    queen: "Fatima al-Fihriyya",
+    blurb: "Fez, Morocco, around 800 CE",
+    question: "Fatima wasn't technically a queen, but she had real cultural power. What did she actually build?",
+    options: ["The first hospital in Africa", "The world's oldest still-operating university", "An empire", "A religious order"],
+    answer: 1,
+    reveal: "Fatima used her inherited wealth to found Al-Qarawiyyin in 859 CE — recognized by UNESCO and Guinness as the oldest continuously operating university on Earth. Power doesn't always look like a throne."
+  },
+  {
+    queen: "Lady Xian",
+    blurb: "Southern China, 6th century",
+    question: "Lady Xian held power across three different Chinese dynasties. How?",
+    options: ["She was the only legal heir", "Religious reform", "Military leadership + political loyalty", "She married every emperor"],
+    answer: 2,
+    reveal: "Lady Xian was a tribal leader and military commander who kept peace in southern China through three dynasties (Liang, Chen, Sui). Emperors trusted her because she actually delivered stability — and could call up armies when needed."
+  }
+];
+
+const round2 = [
+  {
+    statement: "Queen Nzinga of Ndongo once sat on the back of a servant during peace talks because the Portuguese refused to give her a chair.",
+    real: true,
+    reveal: "Real. It happened in 1622. The Portuguese tried to humiliate her by offering only a floor mat while their governor sat in a chair. She turned it into a power move."
+  },
+  {
+    statement: "Hatshepsut had herself depicted in statues with a beard, even though she was a woman.",
+    real: true,
+    reveal: "Real. Egyptian pharaohs were ritually depicted with a ceremonial false beard — a symbol of the office. Hatshepsut kept the symbol when she took the title."
+  },
+  {
+    statement: "Queen Nanny of the Maroons could catch British musket balls in her hands and throw them back.",
+    real: false,
+    reveal: "Fake (mostly). There IS a Maroon legend that says she could catch musket balls — but it's folklore, not history. The chapter is honest that the line between her real military genius and her legend is blurry."
+  },
+  {
+    statement: "Fatima al-Fihriyya founded a university in 859 CE that's still teaching students today.",
+    real: true,
+    reveal: "Real. Al-Qarawiyyin in Fez, Morocco — founded with her inherited money, still operating. Guinness confirms it as the oldest continuously running university on the planet."
+  },
+  {
+    statement: "Mary I of England outlawed marriage between people of different religions and burned anyone who broke the law.",
+    real: false,
+    reveal: "Fake. She didn't ban interfaith marriage specifically. But she DID burn around 280 Protestants for refusing to convert back to Catholicism. The chapter doesn't soften her record."
+  }
+];
+
+let state = {
+  phase: 'start',
+  round: 1,
+  index: 0,
+  score: 0,
+  answered: false
+};
+
+function startGame() {
+  state.phase = 'play';
+  state.round = 1;
+  state.index = 0;
+  state.score = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('play-screen').style.display = 'block';
+  document.getElementById('end-screen').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  state.answered = false;
+  const data = state.round === 1 ? round1 : round2;
+  const total = data.length;
+  const q = data[state.index];
+
+  document.getElementById('round-tag').textContent = state.round === 1 ? 'ROUND 1: POWER MATCH' : 'ROUND 2: REAL OR FAKE';
+  document.getElementById('q-num').textContent = state.index + 1;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('score').textContent = state.score;
+
+  const totalAcrossGame = round1.length + round2.length;
+  const completed = state.round === 1 ? state.index : round1.length + state.index;
+  document.getElementById('progress-bar').style.width = `${(completed / totalAcrossGame) * 100}%`;
+
+  const qText = document.getElementById('question-text');
+  if (state.round === 1) {
+    qText.innerHTML = `<div><span class="queen-name">${q.queen} — ${q.blurb}</span>${q.question}</div>`;
+  } else {
+    qText.innerHTML = `"${q.statement}"`;
+  }
+
+  const optBox = document.getElementById('options');
+  optBox.innerHTML = '';
+  optBox.className = 'options';
+  if (state.round === 1) {
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.onclick = () => answer(i, q.answer, q.reveal);
+      optBox.appendChild(btn);
+    });
+  } else {
+    ['Real', 'Fake'].forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      const correctIdx = q.real ? 0 : 1;
+      btn.onclick = () => answer(i, correctIdx, q.reveal);
+      optBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById('reveal').classList.remove('show');
+  document.getElementById('reveal').textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function answer(picked, correct, revealText) {
+  if (state.answered) return;
+  state.answered = true;
+  const buttons = document.querySelectorAll('#options button');
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    if (i === picked && i !== correct) btn.classList.add('wrong');
+  });
+  if (picked === correct) {
+    state.score += 1;
+    document.getElementById('score').textContent = state.score;
+  }
+  const reveal = document.getElementById('reveal');
+  reveal.textContent = revealText;
+  reveal.classList.add('show');
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = isLast() ? 'See Results →' : 'Next →';
+}
+
+function isLast() {
+  return state.round === 2 && state.index === round2.length - 1;
+}
+
+function nextQuestion() {
+  const data = state.round === 1 ? round1 : round2;
+  if (state.index < data.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else if (state.round === 1) {
+    state.round = 2;
+    state.index = 0;
+    renderQuestion();
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  document.getElementById('play-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = state.score;
+  const total = round1.length + round2.length;
+  const pct = state.score / total;
+  let verdict;
+  if (pct >= 0.85) verdict = "Royal court material. You actually know your queens.";
+  else if (pct >= 0.6) verdict = "Solid. You'd survive the throne room.";
+  else if (pct >= 0.4) verdict = "Some thrones thrown, some kept. Not bad for a warm-up.";
+  else verdict = "Off with the warm-up — let's get into the chapter.";
+  document.getElementById('verdict').textContent = verdict;
+}
+
+function resetGame() {
+  document.getElementById('start-screen').style.display = 'block';
+  document.getElementById('play-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
